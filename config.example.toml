@@ -1,0 +1,92 @@
+# my-avatar settings. Copy to my-avatar.toml (or run `my-avatar init`).
+# Run `my-avatar devices` to see the exact device names on your machine.
+
+[input]
+# "loopback" = listen to what the computer plays (the meeting audio).
+# "mic"      = listen to a real microphone (people in the room); avatar talks through speakers.
+source = "loopback"
+# Part of the device name. For loopback this is an OUTPUT device, e.g. "Headphones" or "Speakers".
+# Empty = default output (loopback) / default mic.
+device = ""
+
+[output]
+# Where the avatar speaks. With VB-Audio Virtual Cable, speak into "CABLE Input" and pick
+# "CABLE Output" as the microphone in Teams/Zoom/Meet.
+# For source = "mic" set this to "" (default speakers) or your speakers' name.
+device = "CABLE Input"
+gain = 1.0
+
+[vad]
+# Raise min_rms if background noise triggers it, lower it if quiet voices are missed.
+min_rms = 0.01
+noise_ratio = 3.0
+start_ms = 100
+end_silence_ms = 700
+preroll_ms = 300
+min_utterance_ms = 250
+max_utterance_ms = 20000
+
+[stt]
+# "whisper-server": whisper.cpp server on this PC, e.g.
+#   whisper-server -m ggml-base.en.bin --port 8178
+# "openai": any OpenAI-compatible transcription API (Groq is very fast):
+#   kind = "openai", url = "https://api.groq.com/openai/v1", model = "whisper-large-v3-turbo",
+#   api_key_env = "GROQ_API_KEY"
+kind = "whisper-server"
+url = "http://127.0.0.1:8178"
+language = "en"
+
+[brain]
+# "echo"   = repeats what it heard (test the audio path first!)
+# "openai" = any OpenAI-compatible chat API, streamed. Local Ollama works:
+#            url = "http://127.0.0.1:11434/v1", model = "qwen3:4b"
+# "codex"  = Codex CLI headless. Slower, but it can use your tools and connectors.
+kind = "echo"
+url = "http://127.0.0.1:11434/v1"
+model = "qwen3:4b"
+api_key_env = ""
+temperature = 0.6
+codex_command = "codex"
+# Faster Codex: a small model with low reasoning effort.
+codex_args = ["-c", "model_reasoning_effort=\"low\""]
+# Folder Codex runs in; put an AGENTS.md there with facts about you and your work.
+codex_workdir = ""
+# persona = "You are {name}, ..."   # optional, see README for the default
+
+[tts]
+# "elevenlabs" needs ELEVENLABS_API_KEY set and a voice id (your cloned voice or a stock one).
+# "command" runs a local program, e.g. Piper:
+#   kind = "command", command = "piper",
+#   args = ["--model", "en_US-lessac-medium.onnx", "--output-raw"], sample_rate = 22050
+kind = "elevenlabs"
+voice_id = ""
+model = "eleven_flash_v2_5"
+api_key_env = "ELEVENLABS_API_KEY"
+stability = 0.5
+similarity_boost = 0.8
+speed = 1.0
+
+[avatar]
+enabled = true
+# Front-facing photo with the mouth closed. Empty = built-in cartoon face.
+image = ""
+width = 640
+height = 480
+# In the photo's own pixels (open it in Paint, hover, read the coordinates bottom-left):
+# mouth_x/mouth_y = centre of the line between the lips, mouth_width = corner to corner,
+# chin_y = bottom of the chin. Check with `my-avatar preview`.
+mouth_x = 0
+mouth_y = 0
+mouth_width = 0
+chin_y = 0
+jaw_width = 0      # 0 = 2.2 x mouth_width
+max_open = 0       # 0 = automatic
+background = 0x202020
+
+[conversation]
+name = "Karlis"
+# Only answer after one of these words was heard. Empty = may answer anything
+# (the brain still says SKIP when a line isn't for it).
+trigger_words = ["karlis", "carlos", "charles"]
+barge_in = true
+history_lines = 30
